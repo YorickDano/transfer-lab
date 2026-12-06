@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\TransferLab.Domain\TransferLab.Domain.csproj" />
+    <ProjectReference Include="..\TransferLab.Messaging\TransferLab.Messaging.csproj" />
+  </ItemGroup>
+</Project>

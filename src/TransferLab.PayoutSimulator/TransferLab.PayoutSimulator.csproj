@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\TransferLab.Messaging\TransferLab.Messaging.csproj" />
+  </ItemGroup>
+</Project>
