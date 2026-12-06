@@ -7,16 +7,16 @@ public sealed class InvalidTransferStateTransitionException : DomainException
 {
     public TransferId TransferId { get; }
     public TransferStatus CurrentStatus { get; }
-    public TransferStatus AttemptedStatus { get; }
+    public string AttemptedAction { get; }
 
     public InvalidTransferStateTransitionException(
         TransferId transferId,
         TransferStatus currentStatus,
-        TransferStatus attemptedStatus)
-        : base($"Transfer '{transferId}' cannot transition from '{currentStatus}' to '{attemptedStatus}'.")
+        string attemptedAction)
+        : base($"Transfer '{transferId}' cannot execute '{attemptedAction}' from status '{currentStatus}'.")
     {
         TransferId = transferId;
         CurrentStatus = currentStatus;
-        AttemptedStatus = attemptedStatus;
+        AttemptedAction = attemptedAction;
     }
 }

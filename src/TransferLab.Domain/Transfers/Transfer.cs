@@ -104,26 +104,26 @@ public sealed class Transfer
 
     public void StartPayin(DateTimeOffset occurredAtUtc)
     {
-        TransitionBy(TransferTrigger.StartPayin, TransferStatus.PayinPending);
+        TransitionBy(TransferTrigger.StartPayin);
         _domainEvents.Add(new PayinRequested(Id, SenderId, Amount, CorrelationId, occurredAtUtc));
     }
 
     public void MarkSubmitted(DateTimeOffset occurredAtUtc)
     {
-        TransitionBy(TransferTrigger.MarkSubmitted, TransferStatus.Submitted);
+        TransitionBy(TransferTrigger.MarkSubmitted);
         _domainEvents.Add(new TransferSubmitted(Id, CorrelationId, occurredAtUtc));
     }
 
     public void DispatchPayout(DateTimeOffset occurredAtUtc)
     {
-        TransitionBy(TransferTrigger.DispatchPayout, TransferStatus.PayoutPending);
+        TransitionBy(TransferTrigger.DispatchPayout);
         StatusReason = null;
         _domainEvents.Add(new PayoutRequested(Id, RecipientId, Amount, CorrelationId, occurredAtUtc));
     }
 
     public void MarkPaid(DateTimeOffset occurredAtUtc)
     {
-        TransitionBy(TransferTrigger.MarkPaid, TransferStatus.Paid);
+        TransitionBy(TransferTrigger.MarkPaid);
         StatusReason = null;
         _domainEvents.Add(new TransferPaid(Id, CorrelationId, occurredAtUtc));
     }
@@ -131,7 +131,7 @@ public sealed class Transfer
     public void Reject(string reason, DateTimeOffset occurredAtUtc)
     {
         var normalizedReason = RequireNonBlank(reason, nameof(reason));
-        TransitionBy(TransferTrigger.Reject, TransferStatus.Rejected);
+        TransitionBy(TransferTrigger.Reject);
         StatusReason = normalizedReason;
         _domainEvents.Add(new TransferRejected(Id, normalizedReason, CorrelationId, occurredAtUtc));
     }
@@ -139,7 +139,7 @@ public sealed class Transfer
     public void Cancel(string reason, DateTimeOffset occurredAtUtc)
     {
         var normalizedReason = RequireNonBlank(reason, nameof(reason));
-        var nextStatus = TransitionBy(TransferTrigger.Cancel, TransferStatus.Cancelled);
+        var nextStatus = TransitionBy(TransferTrigger.Cancel);
         StatusReason = normalizedReason;
 
         IDomainEvent domainEvent = nextStatus == TransferStatus.Cancelled
@@ -152,21 +152,21 @@ public sealed class Transfer
     public void FailPayin(string reason, DateTimeOffset occurredAtUtc)
     {
         var normalizedReason = RequireNonBlank(reason, nameof(reason));
-        TransitionBy(TransferTrigger.FailPayin, TransferStatus.PayinFailed);
+        TransitionBy(TransferTrigger.FailPayin);
         StatusReason = normalizedReason;
         _domainEvents.Add(new PayinFailed(Id, normalizedReason, CorrelationId, occurredAtUtc));
     }
 
     public void MarkRefunded(DateTimeOffset occurredAtUtc)
     {
-        TransitionBy(TransferTrigger.MarkRefunded, TransferStatus.Refunded);
+        TransitionBy(TransferTrigger.MarkRefunded);
         _domainEvents.Add(new TransferRefunded(Id, CorrelationId, occurredAtUtc));
     }
 
     public void FailPayout(string reason, DateTimeOffset occurredAtUtc)
     {
         var normalizedReason = RequireNonBlank(reason, nameof(reason));
-        TransitionBy(TransferTrigger.FailPayout, TransferStatus.PayoutFailed);
+        TransitionBy(TransferTrigger.FailPayout);
         StatusReason = normalizedReason;
         _domainEvents.Add(new PayoutFailed(Id, normalizedReason, CorrelationId, occurredAtUtc));
     }
@@ -174,7 +174,7 @@ public sealed class Transfer
     public void StartRefund(string reason, DateTimeOffset occurredAtUtc)
     {
         var normalizedReason = RequireNonBlank(reason, nameof(reason));
-        TransitionBy(TransferTrigger.StartRefund, TransferStatus.Refunding);
+        TransitionBy(TransferTrigger.StartRefund);
         StatusReason = normalizedReason;
         _domainEvents.Add(new RefundRequested(Id, SenderId, Amount, normalizedReason, CorrelationId, occurredAtUtc));
     }
@@ -182,7 +182,7 @@ public sealed class Transfer
     public void EscalateToManualReview(string reason, DateTimeOffset occurredAtUtc)
     {
         var normalizedReason = RequireNonBlank(reason, nameof(reason));
-        TransitionBy(TransferTrigger.EscalateToManualReview, TransferStatus.ManualReview);
+        TransitionBy(TransferTrigger.EscalateToManualReview);
         StatusReason = normalizedReason;
         _domainEvents.Add(new TransferEscalatedToManualReview(Id, normalizedReason, CorrelationId, occurredAtUtc));
     }
@@ -194,11 +194,11 @@ public sealed class Transfer
         return copy;
     }
 
-    private TransferStatus TransitionBy(TransferTrigger trigger, TransferStatus fallbackAttemptedStatus)
+    private TransferStatus TransitionBy(TransferTrigger trigger)
     {
         if (!TransitionTable.TryGetValue((Status, trigger), out var nextStatus))
         {
-            throw new InvalidTransferStateTransitionException(Id, Status, fallbackAttemptedStatus);
+            throw new InvalidTransferStateTransitionException(Id, Status, trigger.ToString());
         }
 
         Status = nextStatus;

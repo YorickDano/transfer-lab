@@ -167,6 +167,7 @@ public class TransferTests
             () => transfer.Cancel("Too late", T0.AddSeconds(2)));
 
         Assert.Equal(TransferStatus.PayinPending, ex.CurrentStatus);
+        Assert.Equal(nameof(Transfer.Cancel), ex.AttemptedAction);
         Assert.Equal(TransferStatus.PayinPending, transfer.Status);
         Assert.Equal(1, transfer.Version);
         Assert.Equal(eventsBefore, transfer.DomainEvents.Count);
@@ -268,6 +269,7 @@ public class TransferTests
 
         Assert.Equal(transfer.Id, ex.TransferId);
         Assert.Equal(fromStatus, ex.CurrentStatus);
+        Assert.Equal(actionName, ex.AttemptedAction);
         Assert.Equal(fromStatus, transfer.Status);
         Assert.Equal(versionBefore, transfer.Version);
         Assert.Equal(eventsBefore, transfer.DomainEvents.Count);
