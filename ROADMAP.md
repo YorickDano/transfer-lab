@@ -33,10 +33,12 @@ Client ──HTTP──► TransferApi ──► Mongo (transfers, idempotency, 
 Ключевые правила: ключ сообщения = `transferId` (порядок внутри одного перевода),
 доставка at-least-once, все обработчики идемпотентны.
 
-### Состояния перевода (отправная точка, ты можешь её изменить)
-`Created → FundsReserving → FundsReserved → PayoutDispatched → PaidOut`
-Ошибки: `Rejected` (валидация), `FundsReservationFailed`, `PayoutFailed → Compensating → Refunded`,
-`TimedOut → ManualReview`.
+### Состояния перевода (утверждено, см. `GLOSSARY.md`)
+- Happy path: `Created → PayinPending → Submitted → PayoutPending → Paid`
+- Ошибки и отмена до pay-in: `Created → Rejected` / `Cancelled`; `PayinPending → PayinFailed`
+- Возврат после pay-in: `Submitted → Refunding → Refunded` (отмена); `PayoutPending → PayoutFailed → Refunding → Refunded`
+- Неопределённый исход: `PayoutPending / Refunding → ManualReview → Paid | Refunding | PayoutPending`
+- Терминальные: `Rejected`, `Cancelled`, `PayinFailed`, `Paid`, `Refunded`
 
 ---
 
@@ -55,10 +57,10 @@ consumer group, и что будет, если у топика 1 partition, а c
 
 ## Фаза 1 — Доменная модель и state machine (без инфраструктуры)
 **Цель:** чистый домен, который невозможно перевести в невалидное состояние.
-- [ ] `Money` (сумма + валюта, без double), `TransferId`, `Transfer` aggregate.
-- [ ] State machine с явной таблицей разрешённых переходов; недопустимые переходы бросают исключение.
-- [ ] Доменные события на каждый переход.
-- [ ] Тесты: все допустимые переходы, все недопустимые, инварианты денег.
+- [x] `Money` (сумма + валюта, без double), `TransferId`, `Transfer` aggregate.
+- [x] State machine с явной таблицей разрешённых переходов; недопустимые переходы бросают исключение.
+- [x] Доменные события на каждый переход.
+- [x] Тесты: все допустимые переходы, все недопустимые, инварианты денег.
 
 **Think first:** Какие состояния реально нужны? Где граница между «ещё можно отменить» и «уже нельзя»?
 Какие переходы должны быть терминальными?
